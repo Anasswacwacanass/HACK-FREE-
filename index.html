@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Crash Statistics Analyzer</title>
+<style>
+body {
+  background:#0f0f0f;
+  color:#fff;
+  font-family: Arial;
+  text-align:center;
+  padding:20px;
+}
+textarea {
+  width:90%;
+  height:120px;
+  font-size:16px;
+}
+button {
+  padding:12px 25px;
+  margin-top:15px;
+  font-size:18px;
+  background:#f5c542;
+  border:none;
+  cursor:pointer;
+}
+.result {
+  margin-top:20px;
+  background:#1a1a1a;
+  padding:15px;
+  border-radius:8px;
+}
+.safe { color:#4caf50; }
+.warn { color:#ff9800; }
+.danger { color:#f44336; }
+</style>
+</head>
+
+<body>
+
+<h1>📊 Crash / Aviator Analyzer</h1>
+<p>دخل multipliers مفصولين بمسافة أو فاصلة</p>
+
+<textarea id="data" placeholder="مثال: 1.03 1.46 4.73 2.01"></textarea>
+<br>
+<button onclick="analyze()">حلّل</button>
+
+<div class="result" id="output"></div>
+
+<script>
+function analyze() {
+  let input = document.getElementById("data").value;
+  let values = input.split(/[\s,]+/)
+    .map(v => parseFloat(v.replace("x","")))
+    .filter(v => !isNaN(v));
+
+  if(values.length < 5){
+    document.getElementById("output").innerHTML =
+      "<span class='warn'>دخل على الأقل 5 قيم</span>";
+    return;
+  }
+
+  let low = values.filter(v => v < 2).length;
+  let mid = values.filter(v => v >= 2 && v < 5).length;
+  let high = values.filter(v => v >= 5).length;
+
+  let total = values.length;
+
+  let lowP = (low/total*100).toFixed(1);
+  let midP = (mid/total*100).toFixed(1);
+  let highP = (high/total*100).toFixed(1);
+
+  let status = "";
+  if(lowP > 65) status = "<span class='danger'>⚠️ خطر مرتفع (Low متكرر)</span>";
+  else if(lowP > 50) status = "<span class='warn'>⚠️ متوسط</span>";
+  else status = "<span class='safe'>✅ وضع متوازن</span>";
+
+  document.getElementById("output").innerHTML = `
+    <p>🔻 Low (&lt;2x): ${lowP}%</p>
+    <p>🔸 Mid (2x–5x): ${midP}%</p>
+    <p>🔺 High (&gt;5x): ${highP}%</p>
+    <hr>
+    <h3>${status}</h3>
+    <p style="font-size:14px;color:#aaa">
+    ⚠️ هذا تحليل إحصائي فقط وليس توقع
+    </p>
+  `;
+}
+</script>
+
+</body>
+</html>
